@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function previousQuestionCleared(questionId) {
+      let question = get(/databases/$(database)/documents/questions/$(questionId));
+      return question.data.previousQuestionId == null ||
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(question.data.previousQuestionId));
+    }
+
+    match /questions/{questionId} {
+      allow get: if signedIn() &&
+        (resource.data.previousQuestionId == null ||
+         exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(resource.data.previousQuestionId)));
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /answers/{questionId} {
+      allow read, write: if false;
+    }
+
+    match /users/{userId}/progress/{questionId} {
+      allow get, list: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() &&
+        request.auth.uid == userId &&
+        previousQuestionCleared(questionId) &&
+        request.resource.data.keys().hasOnly(['submittedAnswer', 'cleared', 'clearedAt']) &&
+        request.resource.data.cleared == true &&
+        request.resource.data.submittedAnswer is string &&
+        request.resource.data.submittedAnswer ==
+          get(/databases/$(database)/documents/answers/$(questionId)).data.answer;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
