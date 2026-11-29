@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>謎解きチャレンジ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f3f4f6;
+      color: #202124;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .card {
+      width: min(100%, 560px);
+      padding: 32px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 28px rgba(0,0,0,.08);
+    }
+    .eyebrow { color: #64748b; font-size: .9rem; margin: 0 0 8px; }
+    h1 { margin: 0 0 22px; font-size: 1.7rem; }
+    .riddle {
+      padding: 22px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 1.15rem;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    label { display: block; margin: 22px 0 8px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 1rem;
+    }
+    input:focus { outline: 3px solid #bfdbfe; border-color: #3b82f6; }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 18px;
+      border: 0;
+      border-radius: 9px;
+      background: #2563eb;
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .message { min-height: 1.6em; margin: 14px 0 0; font-weight: 700; }
+    .wrong { color: #dc2626; }
+    .correct { color: #15803d; }
+    .next { display: none; }
+    .next button { background: #15803d; }
+    .next button:hover { background: #166534; }
+    @media (max-width: 480px) { .card { padding: 24px 20px; } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <section id="questionPage">
+      <p class="eyebrow">謎解きチャレンジ / 第1問</p>
+      <h1>この謎を解いてください</h1>
+      <div class="riddle">パンはパンでも、
+食べられないパンはなーんだ？</div>
+
+      <form id="answerForm">
+        <label for="answer">答えを入力してください</label>
+        <input id="answer" name="answer" type="text"
+               placeholder="答えを入力…" autocomplete="off" required>
+        <button type="submit">答え合わせ</button>
+      </form>
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="nextPage" class="next">
+      <p class="eyebrow">謎解きチャレンジ / 第2問</p>
+      <h1>正解！次の謎へ</h1>
+      <p class="riddle"> આગળへ進みました！ここに次の謎や説明を追加してください。</p>
+      <button type="button" onclick="location.reload()">最初からやり直す</button>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("answerForm");
+    const answerInput = document.getElementById("answer");
+    const message = document.getElementById("message");
+    const questionPage = document.getElementById("questionPage");
+    const nextPage = document.getElementById("nextPage");
+
+    // 正解を変更する場合は、この文字列を書き換えてください。
+    const correctAnswer = "フライパン";
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const userAnswer = answerInput.value.trim().replace(/\s/g, "");
+
+      if (userAnswer === correctAnswer) {
+        questionPage.style.display = "none";
+        nextPage.style.display = "block";
+      } else {
+        message.textContent = "不正解です。もう一度考えてみてください！";
+        message.className = "message wrong";
+        answerInput.focus();
+        answerInput.select();
+      }
+    });
+  </script>
+</body>
+</html>
