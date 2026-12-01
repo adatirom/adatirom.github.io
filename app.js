@@ -40,12 +40,25 @@ $("login-button").addEventListener("click", async () => {
 });
 
 $("register-button").addEventListener("click", async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
   setAuthMessage("");
+
+  if (!email || !password) {
+    setAuthMessage("メールアドレスとパスワードを入力してください。");
+    return;
+  }
+
+  const button = $("register-button");
+  button.disabled = true;
+  setAuthMessage("登録しています…");
   try {
-    await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
+    await createUserWithEmailAndPassword(auth, email, password);
   } catch (error) {
     console.error("Registration failed:", error);
     setAuthMessage(authErrorMessage(error));
+  } finally {
+    button.disabled = false;
   }
 });
 
@@ -148,7 +161,9 @@ function authErrorMessage(error) {
     "auth/email-already-in-use": "このメールアドレスは登録済みです。",
     "auth/invalid-credential": "メールアドレスまたはパスワードが違います。",
     "auth/operation-not-allowed": "Firebaseでメール/パスワード認証が有効になっていません。",
-    "auth/network-request-failed": "ネットワーク接続を確認してください。"
+    "auth/unauthorized-domain": "このドメインはFirebaseの承認済みドメインに登録されていません。",
+    "auth/network-request-failed": "ネットワーク接続を確認してください。",
+    "auth/too-many-requests": "試行回数が多すぎます。しばらく待ってから再試行してください。"
   };
   return messages[error.code] ?? "認証に失敗しました。入力内容を確認してください。";
 }

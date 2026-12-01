@@ -18,8 +18,8 @@
       <label>メールアドレス<input id="email" type="email" autocomplete="email"></label>
       <label>パスワード<input id="password" type="password" autocomplete="new-password"></label>
       <div class="actions">
-        <button id="login-button">ログイン</button>
-        <button id="register-button" class="secondary">新規登録</button>
+        <button id="login-button" type="button">ログイン</button>
+        <button id="register-button" type="button" class="secondary">新規登録</button>
       </div>
       <p id="auth-message" class="message" aria-live="polite"></p>
     </section>
@@ -40,6 +40,19 @@
 
     <footer><small>Presented by adati-rom</small></footer>
   </main>
-  <script type="module" src="./app.js"></script>
+  <script>
+    window.addEventListener("error", (event) => {
+      const message = document.getElementById("auth-message");
+      if (message && event.target && event.target.tagName === "SCRIPT") {
+        message.textContent = "JavaScriptを読み込めませんでした。通信環境とブラウザの広告ブロック設定を確認してください。";
+      }
+    }, true);
+    window.addEventListener("unhandledrejection", (event) => {
+      const message = document.getElementById("auth-message");
+      if (message) message.textContent = "通信処理中にエラーが発生しました。画面を更新して再度お試しください。";
+      console.error(event.reason);
+    });
+  </script>
+  <script type="module" src="./app.js?v=20261202-2"></script>
 </body>
 </html>
