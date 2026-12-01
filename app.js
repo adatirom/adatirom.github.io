@@ -8,7 +8,7 @@ const firebaseConfig = {
   appId: "1:504152494593:web:0924679e552968d1296600"
 };
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
   signOut, onAuthStateChanged
@@ -44,6 +44,7 @@ $("register-button").addEventListener("click", async () => {
   try {
     await createUserWithEmailAndPassword(auth, $("email").value.trim(), $("password").value);
   } catch (error) {
+    console.error("Registration failed:", error);
     setAuthMessage(authErrorMessage(error));
   }
 });
@@ -146,6 +147,7 @@ function authErrorMessage(error) {
     "auth/weak-password": "パスワードは6文字以上にしてください。",
     "auth/email-already-in-use": "このメールアドレスは登録済みです。",
     "auth/invalid-credential": "メールアドレスまたはパスワードが違います。",
+    "auth/operation-not-allowed": "Firebaseでメール/パスワード認証が有効になっていません。",
     "auth/network-request-failed": "ネットワーク接続を確認してください。"
   };
   return messages[error.code] ?? "認証に失敗しました。入力内容を確認してください。";
