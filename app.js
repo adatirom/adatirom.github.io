@@ -82,6 +82,8 @@ onAuthStateChanged(auth, async (user) => {
 async function showCurrentQuestion(user) {
   $("game-message").textContent = "";
   $("answer-input").value = "";
+  $("answer-input").hidden = false;
+  $("submit-button").hidden = false;
   $("submit-button").disabled = true;
 
   try {
@@ -111,8 +113,16 @@ async function showCurrentQuestion(user) {
     $("answer-input").hidden = true;
     $("submit-button").hidden = true;
   } catch (error) {
-    console.error(error);
-    $("game-message").textContent = "問題を読み込めませんでした。Firestoreの設定を確認してください。";
+    console.error("Question load failed:", error);
+    const messages = {
+      "permission-denied": "Firestoreルールが公開されていないか、読み取り権限がありません。",
+      "unauthenticated": "ログイン情報が無効です。ログアウトして再ログインしてください。",
+      "unavailable": "Firestoreへ接続できません。ネットワーク設定を確認してください。",
+      "failed-precondition": "Firestoreのインデックスまたは設定を確認してください。"
+    };
+    const detail = error.code ? messages[error.code] : error.message;
+    $("question-title").textContent = "問題を読み込めません";
+    $("question-text").textContent = detail ?? "Firestoreの設定を確認してください。";
   }
 }
 
