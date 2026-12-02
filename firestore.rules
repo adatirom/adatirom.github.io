@@ -19,12 +19,8 @@ service cloud.firestore {
       return answerDocument.data.answer is string &&
         (answerDocument.data.answer == submittedAnswer ||
          answerDocument.data.answer.split(',').hasAny([submittedAnswer]) ||
-         answerDocument.data.answer.split(',').hasAny([
-           ' ' + submittedAnswer,
-           submittedAnswer + ' ',
-           ' ' + submittedAnswer + ' '
-         ]) ||
-         answerDocument.data.answer.matches('(^|,[ ]*)' + submittedAnswer + '([ ]*(,|$))'));
+         answerDocument.data.answer.split(',').hasAny([' ' + submittedAnswer]) ||
+         answerDocument.data.answer.split(',').hasAny([submittedAnswer + ' ']));
     }
 
     match /questions/{questionId} {
@@ -45,7 +41,7 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['submittedAnswer', 'cleared', 'clearedAt']) &&
         request.resource.data.cleared == true &&
         request.resource.data.submittedAnswer is string &&
-        answerAccepted(questionId, request.resource.data.submittedAnswer));
+        answerAccepted(questionId, request.resource.data.submittedAnswer);
       allow update, delete: if false;
     }
 
