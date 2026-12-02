@@ -23,7 +23,7 @@ const db = getFirestore(app);
 
 // 問題を追加したら、ここにIDを追加してください。
 // 問題文はquestions/q001など、正解はanswers/q001などに登録します。
-const QUESTION_IDS = ["q001", "q002"];
+const QUESTION_IDS = ["q001", "q002", "q003"];
 
 const $ = (id) => document.getElementById(id);
 const authPanel = $("auth-panel");
@@ -187,10 +187,10 @@ async function submitAnswer() {
             return;
           }
         }
-        $("game-message").textContent = `正解候補に一致しません。入力：「${answer}」`;
+        $("game-message").textContent = `不正解`;
       } catch (diagnosticError) {
         console.error("Answer diagnostic failed:", diagnosticError);
-        $("game-message").textContent = "正解候補と一致しないか、前の問題をクリアしていません。";
+        $("game-message").textContent = "不正解、または前の問題をクリアしていません。";
       }
     } else {
       $("game-message").textContent = "通信エラーが発生しました。時間をおいて再度お試しください。";
