@@ -22,8 +22,8 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 // 問題を追加したら、ここにIDを追加してください。
-// 問題文はquestions/q001など、正解はanswers/q001などに登録します。
-const QUESTION_IDS = ["q001", "q002", "q003"];
+// 問題文はquestions/q001などに登録します。
+const QUESTION_IDS = ["q005", "q001", "q002", "q003", "q004", "q007", "q008", "q006"];
 
 const $ = (id) => document.getElementById(id);
 const authPanel = $("auth-panel");
@@ -64,6 +64,10 @@ $("register-button").addEventListener("click", async () => {
 
 $("logout-button").addEventListener("click", () => signOut(auth));
 $("submit-button").addEventListener("click", submitAnswer);
+$("next-button").addEventListener("click", () => {
+  const user = auth.currentUser;
+  if (user) showCurrentQuestion(user);
+});
 $("answer-input").addEventListener("keydown", (event) => {
   if (event.key === "Enter") submitAnswer();
 });
@@ -82,9 +86,11 @@ onAuthStateChanged(auth, async (user) => {
 async function showCurrentQuestion(user) {
   $("game-message").textContent = "";
   $("answer-input").value = "";
+  $("answer-label").hidden = false;
   $("answer-input").hidden = false;
   $("submit-button").hidden = false;
   $("submit-button").disabled = true;
+  $("next-button").hidden = true;
 
   try {
     for (const questionId of QUESTION_IDS) {
@@ -169,8 +175,10 @@ async function submitAnswer() {
       cleared: true,
       clearedAt: serverTimestamp()
     });
-    $("game-message").textContent = "正解！次の問題へ進みます。";
-    await showCurrentQuestion(user);
+    $("game-message").textContent = "正解！次に進むボタンを押してください。";
+    $("answer-label").hidden = true;
+    $("submit-button").hidden = true;
+    $("next-button").hidden = false;
   } catch (error) {
     console.error(error);
     if (error.code === "permission-denied") {
