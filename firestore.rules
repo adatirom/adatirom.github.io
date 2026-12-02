@@ -9,13 +9,13 @@ service cloud.firestore {
     function previousQuestionCleared(questionId) {
       let question = get(/databases/$(database)/documents/questions/$(questionId));
       return question.data.previousQuestionId == null ||
+        question.data.previousQuestionId == '' ||
+        question.data.previousQuestionId == 'null' ||
         exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(question.data.previousQuestionId));
     }
 
     match /questions/{questionId} {
-      allow get: if signedIn() &&
-        (resource.data.previousQuestionId == null ||
-         exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(resource.data.previousQuestionId)));
+      allow get: if signedIn();
       allow list: if false;
       allow create, update, delete: if false;
     }
