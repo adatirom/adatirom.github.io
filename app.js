@@ -174,8 +174,24 @@ async function submitAnswer() {
   } catch (error) {
     console.error(error);
     if (error.code === "permission-denied") {
-      console.warn("Answer rejected:", answer);
-      $("game-message").textContent = "正解候補と一致しないか、前の問題をクリアしていません。";
+      console.warn("Answer rejected:", { questionId: currentQuestionId, submittedAnswer: answer });
+      try {
+        const questionSnap = await getDoc(doc(db, "questions", currentQuestionId));
+        const question = questionSnap.data();
+        const previousQuestionId = question.previousQuestionId;
+        const isFirst = previousQuestionId == null || previousQuestionId === "" || previousQuestionId === "null";
+        if (!isFirst) {
+          const previousSnap = await getDoc(doc(db, "users", user.uid, "progress", previousQuestionId));
+          if (!previousSnap.exists()) {
+            $("game-message").textContent = `前の問題 (${previousQuestionId}) をクリアしていません。`;
+            return;
+          }
+        }
+        $("game-message").textContent = `正解候補に一致しません。入力：「${answer}」`;
+      } catch (diagnosticError) {
+        console.error("Answer diagnostic failed:", diagnosticError);
+        $("game-message").textContent = "正解候補と一致しないか、前の問題をクリアしていません。";
+      }
     } else {
       $("game-message").textContent = "通信エラーが発生しました。時間をおいて再度お試しください。";
     }
