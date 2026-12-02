@@ -14,6 +14,19 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/users/$(request.auth.uid)/progress/$(question.data.previousQuestionId));
     }
 
+    function answerAccepted(questionId, submittedAnswer) {
+      let answerDocument = get(/databases/$(database)/documents/answers/$(questionId));
+      return answerDocument.data.answer is string &&
+        (answerDocument.data.answer == submittedAnswer ||
+         answerDocument.data.answer.split(',').hasAny([submittedAnswer]) ||
+         answerDocument.data.answer.split(',').hasAny([
+           ' ' + submittedAnswer,
+           submittedAnswer + ' ',
+           ' ' + submittedAnswer + ' '
+         ]) ||
+         answerDocument.data.answer.matches('(^|,[ ]*)' + submittedAnswer + '([ ]*(,|$))'));
+    }
+
     match /questions/{questionId} {
       allow get: if signedIn();
       allow list: if false;
@@ -32,10 +45,7 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['submittedAnswer', 'cleared', 'clearedAt']) &&
         request.resource.data.cleared == true &&
         request.resource.data.submittedAnswer is string &&
-        (request.resource.data.submittedAnswer ==
-          get(/databases/$(database)/documents/answers/$(questionId)).data.answer ||
-         get(/databases/$(database)/documents/answers/$(questionId)).data.answer.split(',')
-           .hasAny([request.resource.data.submittedAnswer]));
+        answerAccepted(questionId, request.resource.data.submittedAnswer));
       allow update, delete: if false;
     }
 

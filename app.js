@@ -174,7 +174,8 @@ async function submitAnswer() {
   } catch (error) {
     console.error(error);
     if (error.code === "permission-denied") {
-      $("game-message").textContent = "不正解です。もう一度考えてみましょう！";
+      console.warn("Answer rejected:", answer);
+      $("game-message").textContent = "正解候補と一致しないか、前の問題をクリアしていません。";
     } else {
       $("game-message").textContent = "通信エラーが発生しました。時間をおいて再度お試しください。";
     }
