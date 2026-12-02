@@ -32,8 +32,10 @@ service cloud.firestore {
         request.resource.data.keys().hasOnly(['submittedAnswer', 'cleared', 'clearedAt']) &&
         request.resource.data.cleared == true &&
         request.resource.data.submittedAnswer is string &&
-        request.resource.data.submittedAnswer ==
-          get(/databases/$(database)/documents/answers/$(questionId)).data.answer;
+        (request.resource.data.submittedAnswer ==
+          get(/databases/$(database)/documents/answers/$(questionId)).data.answer ||
+         get(/databases/$(database)/documents/answers/$(questionId)).data.answer.split(',')
+           .hasAny([request.resource.data.submittedAnswer]));
       allow update, delete: if false;
     }
 

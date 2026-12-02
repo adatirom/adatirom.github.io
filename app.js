@@ -101,7 +101,12 @@ async function showCurrentQuestion(user) {
       currentQuestionId = questionId;
       const question = questionSnap.data();
       $("question-title").textContent = question.title ?? "問題";
-      $("question-text").textContent = question.question ?? "";
+      $("question-text").replaceChildren();
+      appendQuestionPart($("question-text"), question.question1_type, question.question1);
+      appendQuestionPart($("question-text"), question.question2_type, question.question2);
+      if (question.question1 == null && question.question2 == null && question.question) {
+        appendQuestionPart($("question-text"), 1, question.question);
+      }
       $("submit-button").disabled = false;
       $("answer-input").focus();
       return;
@@ -123,6 +128,24 @@ async function showCurrentQuestion(user) {
     const detail = error.code ? messages[error.code] : error.message;
     $("question-title").textContent = "問題を読み込めません";
     $("question-text").textContent = detail ?? "Firestoreの設定を確認してください。";
+  }
+}
+
+function appendQuestionPart(container, type, value) {
+  if (!value || Number(type) === 0) return;
+
+  if (Number(type) === 1) {
+    const paragraph = document.createElement("p");
+    paragraph.className = "question-part text";
+    paragraph.textContent = String(value);
+    container.appendChild(paragraph);
+  } else if (Number(type) === 2) {
+    const image = document.createElement("img");
+    image.className = "question-part image";
+    image.src = String(value);
+    image.alt = "問題画像";
+    image.loading = "lazy";
+    container.appendChild(image);
   }
 }
 

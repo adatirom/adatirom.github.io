@@ -16,22 +16,31 @@
 【4】問題データを登録（Firestoreのデータ画面から手動作成）
 questions/q001:
   title: "第1問"
-  question: "パンはパンでも食べられないパンは？"
+  question1_type: 1
+  question1: "パンはパンでも食べられないパンは？"
+  question2_type: 0
+  question2: ""
   previousQuestionId: null
 
 answers/q001:
-  answer: "フライパン"
+  answer: "フライパン, frying pan"
 
 questions/q002:
   title: "第2問"
-  question: "ここに第2問の問題文"
+  question1_type: 1
+  question1: "ここに第2問の問題文"
+  question2_type: 0
+  question2: ""
   previousQuestionId: "q001"
 
 answers/q002:
-  answer: "ここに第2問の正解"
+  answer: "第2問の正解1,第2問の正解2"
 
+※ question1_type / question2_type は 0:無し、1:文字列、2:画像ファイルパスです。
+※ カンマ区切りのanswerは、いずれかの候補に一致すると正解になります。
+※ 候補の前後に余計な空白を入れず、半角カンマ「,」で区切ってください。
 ※ answers は answers コレクションのドキュメントとして作成。
-※ 正解は大文字小文字・空白などを含め完全一致です。
+※ 各正解候補は大文字小文字を含め完全一致です。回答は前後の空白があれば除去します。
 ※ 問題を増やす場合は app.js の QUESTION_IDS にIDを追加し、
   questions と answers に同じIDのドキュメントを作成します。
 ※ 2問目以降の previousQuestionId には直前の問題IDを設定します。
