@@ -15,7 +15,7 @@ service cloud.firestore {
     }
 
     function answerAccepted(questionId, submittedAnswer) {
-      let answerDocument = get(/databases/$(database)/documents/answers/$(questionId));
+      let answerDocument = get(/databases/$(database)/documents/questions/$(questionId));
       return answerDocument.data.answer is string &&
         (answerDocument.data.answer == submittedAnswer ||
          answerDocument.data.answer.split(',').hasAny([submittedAnswer]) ||
@@ -29,7 +29,7 @@ service cloud.firestore {
       allow create, update, delete: if false;
     }
 
-    match /answers/{questionId} {
+    match /questions/{questionId} {
       allow read, write: if false;
     }
 
