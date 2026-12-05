@@ -86,6 +86,7 @@ onAuthStateChanged(auth, async (user) => {
 async function showCurrentQuestion(user) {
   $("game-message").textContent = "";
   $("answer-input").value = "";
+  $("answer-input").readOnly = false;
   $("answer-label").hidden = false;
   $("answer-input").hidden = false;
   $("submit-button").hidden = false;
@@ -114,7 +115,6 @@ async function showCurrentQuestion(user) {
         appendQuestionPart($("question-text"), 1, question.question);
       }
       $("submit-button").disabled = false;
-      $("answer-input").focus();
       return;
     }
 
@@ -191,21 +191,34 @@ async function submitAnswer() {
         if (!isFirst) {
           const previousSnap = await getDoc(doc(db, "users", user.uid, "progress", previousQuestionId));
           if (!previousSnap.exists()) {
-            $("game-message").textContent = `前の問題 (${previousQuestionId}) をクリアしていません。`;
+            rejectAnswer(`前の問題 (${previousQuestionId}) をクリアしていません。`);
             return;
           }
         }
-        $("game-message").textContent = `不正解`;
+        rejectAnswer("不正解");
       } catch (diagnosticError) {
         console.error("Answer diagnostic failed:", diagnosticError);
-        $("game-message").textContent = "不正解、または前の問題をクリアしていません。";
+        rejectAnswer("不正解、または前の問題をクリアしていません。");
       }
     } else {
       $("game-message").textContent = "通信エラーが発生しました。時間をおいて再度お試しください。";
     }
     $("submit-button").disabled = false;
-    $("answer-input").focus();
   }
+}
+
+const answerInput = $("answer-input");
+answerInput.addEventListener("pointerdown", () => {
+  if (answerInput.readOnly) answerInput.readOnly = false;
+});
+answerInput.addEventListener("click", () => {
+  if (answerInput.readOnly) answerInput.readOnly = false;
+});
+
+function rejectAnswer(message) {
+  $("game-message").textContent = message;
+  answerInput.readOnly = true;
+  answerInput.blur();
 }
 
 function setAuthMessage(message) {

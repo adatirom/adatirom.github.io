@@ -1,13 +1,18 @@
 * { box-sizing: border-box; }
 body {
-  margin: 0; padding: 24px 14px; background: #f3f5f8; color: #202633;
+  margin: 0; padding: 24px 14px;
+  min-height: 100vh;
+  background:
+    linear-gradient(#f3f5f8b8, #f3f5f8b8),
+    url("./img/lt_snow.png") center / cover fixed no-repeat;
+  color: #202633;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .container { width: min(100%, 620px); margin: 0 auto; }
 header { text-align: center; margin: 22px 0 28px; }
 h1 { margin-bottom: 6px; }
 .panel {
-  background: white; border-radius: 16px; padding: 24px;
+  background: rgb(255 255 255 / 94%); border-radius: 16px; padding: 24px;
   box-shadow: 0 6px 24px #1d2a3a12;
 }
 label { display: block; margin: 16px 0; font-weight: 600; }
