@@ -138,20 +138,19 @@ async function showCurrentQuestion(user) {
 
 function showAllCleared() {
   currentQuestionId = null;
-  $("question-title").textContent = "全問クリア！";
-  $("question-text").textContent = "おめでとうございます。すべての謎を解きました！";
+  $("question-title").textContent = "おめでとうございます！";
+  $("question-text").textContent = "すべての謎を解き、侵入者の正体を突き止めました。どうやらサンタとはぐれてしまったようです。優しく送り出してあげましょう。来年はあなたにとってもっと良い一年になりますように。メリークリスマス！";
   $("game-message").textContent = "";
   $("answer-label").hidden = true;
   $("answer-input").hidden = true;
   $("submit-button").hidden = true;
   $("next-button").hidden = true;
-  $("previous-question-button").hidden = false;
-  $("previous-question-button").textContent = "問題一覧へ";
+  $("previous-question-button").hidden = true;
   $("next-question-button").hidden = true;
 }
 
 async function showQuestion(questionId, solvedView = progressByQuestionId.has(questionId)) {
-  $("previous-question-button").textContent = "前の問題";
+  $("previous-question-button").textContent = "◀ 前の問題";
   $("game-message").textContent = "";
   $("answer-input").value = "";
   $("answer-input").readOnly = false;
