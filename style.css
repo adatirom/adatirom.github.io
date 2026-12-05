@@ -12,8 +12,8 @@ body {
 header { text-align: center; margin: 22px 0 28px; }
 h1 { margin-bottom: 6px; }
 .panel {
-  background: rgb(255 255 255 / 94%); border-radius: 16px; padding: 24px;
-  box-shadow: 0 6px 24px #1d2a3a12;
+  background: transparent; border-radius: 16px; padding: 24px;
+  box-shadow: none;
 }
 label { display: block; margin: 16px 0; font-weight: 600; }
 input {
@@ -30,7 +30,6 @@ button.small { padding: 8px 12px; font-size: .9rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .message { min-height: 1.5em; color: #a12c2c; }
 .question { white-space: pre-wrap; line-height: 1.8; font-size: 1.1rem; }
-.game-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 footer { text-align: center; color: #687386; margin: 24px 0; }
 [hidden] { display: none !important; }
 .question-part { display: block; }

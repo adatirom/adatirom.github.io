@@ -11,7 +11,7 @@ const firebaseConfig = {
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import {
   getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  signOut, onAuthStateChanged
+  onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, serverTimestamp
@@ -62,7 +62,6 @@ $("register-button").addEventListener("click", async () => {
   }
 });
 
-$("logout-button").addEventListener("click", () => signOut(auth));
 $("submit-button").addEventListener("click", submitAnswer);
 $("next-button").addEventListener("click", () => {
   const user = auth.currentUser;
@@ -79,7 +78,6 @@ onAuthStateChanged(auth, async (user) => {
     currentQuestionId = null;
     return;
   }
-  $("user-label").textContent = user.email ?? "ログイン中";
   await showCurrentQuestion(user);
 });
 
