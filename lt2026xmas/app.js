@@ -23,12 +23,14 @@ const db = getFirestore(app);
 
 // 問題を追加したら、ここにIDを追加してください。
 // 問題文はquestions/q001などに登録します。
-const QUESTION_IDS = ["q005", "q001", "q002", "q003", "q004", "q007", "q008", "q006"];
+const QUESTION_IDS = ["q005", "q001", "q002", "q003", "q004", "q007", "q008", "q006", "q009"];
 
 const $ = (id) => document.getElementById(id);
 const authPanel = $("auth-panel");
 const gamePanel = $("game-panel");
+const startPanel = $("start-panel");
 let currentQuestionId = null;
+let progressByQuestionId = new Map();
 
 $("login-button").addEventListener("click", async () => {
   setAuthMessage("");
@@ -67,72 +69,115 @@ $("next-button").addEventListener("click", () => {
   const user = auth.currentUser;
   if (user) showCurrentQuestion(user);
 });
+$("start-button").addEventListener("click", () => {
+  const user = auth.currentUser;
+  if (user) showCurrentQuestion(user);
+});
+$("previous-question-button").addEventListener("click", () => moveToRelativeQuestion(-1));
+$("next-question-button").addEventListener("click", () => moveToRelativeQuestion(1));
 $("answer-input").addEventListener("keydown", (event) => {
   if (event.key === "Enter") submitAnswer();
 });
 
 onAuthStateChanged(auth, async (user) => {
   authPanel.hidden = !!user;
+  startPanel.hidden = true;
   gamePanel.hidden = !user;
   if (!user) {
     currentQuestionId = null;
+    progressByQuestionId = new Map();
+    startPanel.hidden = true;
+    gamePanel.hidden = true;
     return;
   }
+
+  await loadProgress(user);
+  if (progressByQuestionId.size === 0) {
+    gamePanel.hidden = true;
+    startPanel.hidden = false;
+    return;
+  }
+
+  startPanel.hidden = true;
+  gamePanel.hidden = false;
   await showCurrentQuestion(user);
 });
 
+async function loadProgress(user) {
+  progressByQuestionId = new Map();
+  for (const questionId of QUESTION_IDS) {
+    const progressSnap = await getDoc(doc(db, "users", user.uid, "progress", questionId));
+    if (progressSnap.exists()) progressByQuestionId.set(questionId, progressSnap.data());
+  }
+}
+
 async function showCurrentQuestion(user) {
+  startPanel.hidden = true;
+  gamePanel.hidden = false;
+
+  let nextQuestionId = null;
+  for (const questionId of QUESTION_IDS) {
+    if (!progressByQuestionId.has(questionId)) {
+      nextQuestionId = questionId;
+      break;
+    }
+  }
+
+  if (nextQuestionId) {
+    await showQuestion(nextQuestionId, false);
+  } else {
+    await showQuestion(QUESTION_IDS[QUESTION_IDS.length - 1], true);
+  }
+}
+
+async function showQuestion(questionId, solvedView = progressByQuestionId.has(questionId)) {
   $("game-message").textContent = "";
   $("answer-input").value = "";
   $("answer-input").readOnly = false;
-  $("answer-label").hidden = false;
-  $("answer-input").hidden = false;
-  $("submit-button").hidden = false;
-  $("submit-button").disabled = true;
   $("next-button").hidden = true;
 
   try {
-    for (const questionId of QUESTION_IDS) {
-      const progressRef = doc(db, "users", user.uid, "progress", questionId);
-      const progressSnap = await getDoc(progressRef);
-      if (progressSnap.exists()) continue;
+    const questionSnap = await getDoc(doc(db, "questions", questionId));
+    if (!questionSnap.exists()) throw new Error(`問題データ ${questionId} がありません。`);
 
-      // Firestoreルールでも前の問題をクリアしているか検証します。
-      const questionSnap = await getDoc(doc(db, "questions", questionId));
-      if (!questionSnap.exists()) {
-        throw new Error(`問題データ ${questionId} がありません。`);
-      }
-
-      currentQuestionId = questionId;
-      const question = questionSnap.data();
-      $("question-title").textContent = question.title ?? "問題";
-      $("question-text").replaceChildren();
-      appendQuestionPart($("question-text"), question.question1_type, question.question1);
-      appendQuestionPart($("question-text"), question.question2_type, question.question2);
-      if (question.question1 == null && question.question2 == null && question.question) {
-        appendQuestionPart($("question-text"), 1, question.question);
-      }
-      $("submit-button").disabled = false;
-      return;
+    currentQuestionId = questionId;
+    const question = questionSnap.data();
+    $("question-title").textContent = question.title ?? "問題";
+    $("question-text").replaceChildren();
+    appendQuestionPart($("question-text"), question.question1_type, question.question1);
+    appendQuestionPart($("question-text"), question.question2_type, question.question2);
+    if (question.question1 == null && question.question2 == null && question.question) {
+      appendQuestionPart($("question-text"), 1, question.question);
     }
 
-    currentQuestionId = null;
-    $("question-title").textContent = "全問クリア！";
-    $("question-text").textContent = "おめでとうございます。すべての謎を解きました！";
-    $("answer-input").hidden = true;
-    $("submit-button").hidden = true;
+    const isSolved = progressByQuestionId.has(questionId);
+    $("answer-label").hidden = isSolved;
+    $("answer-input").hidden = isSolved;
+    $("submit-button").hidden = isSolved;
+    $("submit-button").disabled = isSolved;
+
+    const index = QUESTION_IDS.indexOf(questionId);
+    let accessibleEnd = QUESTION_IDS.length - 1;
+    for (let i = 0; i < QUESTION_IDS.length; i++) {
+      if (!progressByQuestionId.has(QUESTION_IDS[i])) {
+        accessibleEnd = i;
+        break;
+      }
+    }
+
+    $("previous-question-button").hidden = !(index > 0);
+    $("next-question-button").hidden = !(index < accessibleEnd);
   } catch (error) {
     console.error("Question load failed:", error);
-    const messages = {
-      "permission-denied": "Firestoreルールが公開されていないか、読み取り権限がありません。",
-      "unauthenticated": "ログイン情報が無効です。ログアウトして再ログインしてください。",
-      "unavailable": "Firestoreへ接続できません。ネットワーク設定を確認してください。",
-      "failed-precondition": "Firestoreのインデックスまたは設定を確認してください。"
-    };
-    const detail = error.code ? messages[error.code] : error.message;
     $("question-title").textContent = "問題を読み込めません";
-    $("question-text").textContent = detail ?? "Firestoreの設定を確認してください。";
+    $("question-text").textContent = error.message ?? "Firestoreの設定を確認してください。";
   }
+}
+
+async function moveToRelativeQuestion(offset) {
+  const index = QUESTION_IDS.indexOf(currentQuestionId);
+  if (index < 0) return;
+  await showQuestion(QUESTION_IDS[index + offset]);
 }
 
 function appendQuestionPart(container, type, value) {
@@ -173,6 +218,7 @@ async function submitAnswer() {
       cleared: true,
       clearedAt: serverTimestamp()
     });
+    progressByQuestionId.set(currentQuestionId, { submittedAnswer: answer, cleared: true });
     $("game-message").textContent = "正解！次に進むボタンを押してください。";
     $("answer-label").hidden = true;
     $("submit-button").hidden = true;

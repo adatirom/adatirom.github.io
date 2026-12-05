@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>聖夜の三丁目</title>
-  <link rel="stylesheet" href="./style.css?v=20261205-2">
+  <link rel="stylesheet" href="./style.css?v=20261205-3">
 </head>
 <body>
   <main class="container">
     <header>
       <h1>聖夜の三丁目</h1>
-      <p>ログインして謎に挑戦しよう！</p>
+      <p>22号室の住人を探せ</p>
     </header>
 
     <section id="auth-panel" class="panel">
@@ -24,6 +24,12 @@
       <p id="auth-message" class="message" aria-live="polite"></p>
     </section>
 
+    <section id="start-panel" class="panel" hidden>
+      <h2>シェアハウスの中に何者かが侵入したようです</h2>
+      <p>侵入者を見つける為、順番に謎を解いてください。（全９問）</p>
+      <button id="start-button" type="button">始める</button>
+    </section>
+
     <section id="game-panel" class="panel" hidden>
       <div id="question-area">
         <h2 id="question-title"></h2>
@@ -31,6 +37,10 @@
         <label id="answer-label">回答<input id="answer-input" type="text" autocomplete="off"></label>
         <button id="submit-button" type="button">回答する</button>
         <button id="next-button" type="button" hidden>次に進む</button>
+        <div class="question-navigation">
+          <button id="previous-question-button" type="button" class="secondary" hidden>前の問題</button>
+          <button id="next-question-button" type="button" class="secondary" hidden>次の問題</button>
+        </div>
         <p id="game-message" class="message" aria-live="polite"></p>
       </div>
     </section>
@@ -50,6 +60,6 @@
       console.error(event.reason);
     });
   </script>
-  <script type="module" src="./app.js?v=20261205-2"></script>
+  <script type="module" src="./app.js?v=20261205-3"></script>
 </body>
 </html>
