@@ -73,7 +73,13 @@ $("start-button").addEventListener("click", () => {
   const user = auth.currentUser;
   if (user) showCurrentQuestion(user);
 });
-$("previous-question-button").addEventListener("click", () => moveToRelativeQuestion(-1));
+$("previous-question-button").addEventListener("click", () => {
+  if (!currentQuestionId) {
+    showQuestion(QUESTION_IDS[QUESTION_IDS.length - 1]);
+  } else {
+    moveToRelativeQuestion(-1);
+  }
+});
 $("next-question-button").addEventListener("click", () => moveToRelativeQuestion(1));
 $("answer-input").addEventListener("keydown", (event) => {
   if (event.key === "Enter") submitAnswer();
@@ -126,11 +132,26 @@ async function showCurrentQuestion(user) {
   if (nextQuestionId) {
     await showQuestion(nextQuestionId, false);
   } else {
-    await showQuestion(QUESTION_IDS[QUESTION_IDS.length - 1], true);
+    showAllCleared();
   }
 }
 
+function showAllCleared() {
+  currentQuestionId = null;
+  $("question-title").textContent = "全問クリア！";
+  $("question-text").textContent = "おめでとうございます。すべての謎を解きました！";
+  $("game-message").textContent = "";
+  $("answer-label").hidden = true;
+  $("answer-input").hidden = true;
+  $("submit-button").hidden = true;
+  $("next-button").hidden = true;
+  $("previous-question-button").hidden = false;
+  $("previous-question-button").textContent = "問題一覧へ";
+  $("next-question-button").hidden = true;
+}
+
 async function showQuestion(questionId, solvedView = progressByQuestionId.has(questionId)) {
+  $("previous-question-button").textContent = "前の問題";
   $("game-message").textContent = "";
   $("answer-input").value = "";
   $("answer-input").readOnly = false;
