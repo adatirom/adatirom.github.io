@@ -37,6 +37,7 @@ button.small { padding: 8px 12px; font-size: .9rem; }
 .question-navigation button { flex: 1; }
 .message { min-height: 1.5em; color: #a12c2c; }
 .question { white-space: pre-wrap; line-height: 1.8; font-size: 1.1rem; }
+.hint { margin: 16px 0; padding: 12px 14px; border-left: 4px solid #d6a436; background: #fff8e6; white-space: pre-wrap; }
 footer { text-align: center; color: #687386; margin: 24px 0; }
 [hidden] { display: none !important; }
 .question-part { display: block; }

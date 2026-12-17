@@ -20,6 +20,7 @@ questions/q001:
   question1: "パンはパンでも食べられないパンは？"
   question2_type: 0
   question2: ""
+  hint: "ヒントの内容"
   previousQuestionId: null
 
 answers/q001:
@@ -37,6 +38,7 @@ answers/q002:
   answer: "第2問の正解1,第2問の正解2"
 
 ※ question1_type / question2_type は 0:無し、1:文字列、2:画像ファイルパスです。
+※ hint は任意項目です。設定した内容は問題文と回答欄の間に表示されます。
 ※ カンマ区切りのanswerは、いずれかの候補に一致すると正解になります。
 ※ 候補の前後に余計な空白を入れず、半角カンマ「,」で区切ってください。
 ※ answers は answers コレクションのドキュメントとして作成。

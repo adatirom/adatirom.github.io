@@ -140,6 +140,7 @@ function showAllCleared() {
   currentQuestionId = null;
   $("question-title").textContent = "おめでとうございます！";
   $("question-text").textContent = "すべての謎を解き、侵入者の正体を突き止めました。どうやらサンタとはぐれてしまったようです。優しく送り出してあげましょう。来年はあなたにとってもっと良い一年になりますように。メリークリスマス！";
+  $("question-hint").hidden = true;
   $("game-message").textContent = "";
   $("answer-label").hidden = true;
   $("answer-input").hidden = true;
@@ -152,6 +153,7 @@ function showAllCleared() {
 async function showQuestion(questionId, solvedView = progressByQuestionId.has(questionId)) {
   $("previous-question-button").textContent = "◀ 前の問題";
   $("game-message").textContent = "";
+  $("question-hint").hidden = true;
   $("answer-input").value = "";
   $("answer-input").readOnly = false;
   $("next-button").hidden = true;
@@ -169,6 +171,9 @@ async function showQuestion(questionId, solvedView = progressByQuestionId.has(qu
     if (question.question1 == null && question.question2 == null && question.question) {
       appendQuestionPart($("question-text"), 1, question.question);
     }
+    const hint = question.hint == null ? "" : String(question.hint);
+    $("question-hint").textContent = hint;
+    $("question-hint").hidden = !hint;
 
     const isSolved = progressByQuestionId.has(questionId);
     $("answer-label").hidden = isSolved;
@@ -189,6 +194,7 @@ async function showQuestion(questionId, solvedView = progressByQuestionId.has(qu
     $("next-question-button").hidden = !(index < accessibleEnd);
   } catch (error) {
     console.error("Question load failed:", error);
+    $("question-hint").hidden = true;
     $("question-title").textContent = "問題を読み込めません";
     $("question-text").textContent = error.message ?? "Firestoreの設定を確認してください。";
   }
