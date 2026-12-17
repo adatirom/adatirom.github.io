@@ -172,7 +172,7 @@ async function showQuestion(questionId, solvedView = progressByQuestionId.has(qu
       appendQuestionPart($("question-text"), 1, question.question);
     }
     const hint = question.hint == null ? "" : String(question.hint);
-    $("question-hint").textContent = hint;
+    $("question-hint-text").textContent = hint;
     $("question-hint").hidden = !hint;
 
     const isSolved = progressByQuestionId.has(questionId);
