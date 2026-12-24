@@ -88,7 +88,7 @@ $("answer-input").addEventListener("keydown", (event) => {
 onAuthStateChanged(auth, async (user) => {
   authPanel.hidden = !!user;
   startPanel.hidden = true;
-  gamePanel.hidden = !user;
+  gamePanel.hidden = true;
   if (!user) {
     currentQuestionId = null;
     progressByQuestionId = new Map();
@@ -119,7 +119,7 @@ async function loadProgress(user) {
 
 async function showCurrentQuestion(user) {
   startPanel.hidden = true;
-  gamePanel.hidden = false;
+  gamePanel.hidden = true;
 
   let nextQuestionId = null;
   for (const questionId of QUESTION_IDS) {
@@ -138,6 +138,7 @@ async function showCurrentQuestion(user) {
 
 function showAllCleared() {
   currentQuestionId = null;
+  gamePanel.hidden = false;
   $("question-title").textContent = "おめでとうございます！";
   $("question-text").textContent = "すべての謎を解き、侵入者の正体を突き止めました。どうやらサンタとはぐれてしまったようです。優しく送り出してあげましょう。来年はあなたにとってもっと良い一年になりますように。メリークリスマス！";
   $("question-hint").hidden = true;
@@ -151,6 +152,7 @@ function showAllCleared() {
 }
 
 async function showQuestion(questionId, solvedView = progressByQuestionId.has(questionId)) {
+  gamePanel.hidden = true;
   $("previous-question-button").textContent = "◀ 前の問題";
   $("game-message").textContent = "";
   $("question-hint").hidden = true;
@@ -192,11 +194,13 @@ async function showQuestion(questionId, solvedView = progressByQuestionId.has(qu
 
     $("previous-question-button").hidden = !(index > 0);
     $("next-question-button").hidden = !(index < accessibleEnd);
+    gamePanel.hidden = false;
   } catch (error) {
     console.error("Question load failed:", error);
     $("question-hint").hidden = true;
     $("question-title").textContent = "問題を読み込めません";
     $("question-text").textContent = error.message ?? "Firestoreの設定を確認してください。";
+    gamePanel.hidden = false;
   }
 }
 
